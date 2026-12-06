@@ -8,14 +8,14 @@ namespace LMath {
     LNumber& LNUMBER_MIN(unsigned int prec)
     {
         LNumber *res = new LNumber(1,prec);
-        res->setExpo(LMath::expo_zero+1u);
+        res->setExpo(LMath::expo_zero+1);
         return *res;
     }
 
     LNumber& LNUMBER_MAX(unsigned int prec)
     {
         LNumber *res = new LNumber(0x7fffffff,prec);
-        res->setExpo(LMath::expo_inf-1u);
+        res->setExpo(LMath::expo_inf-1);
         for(unsigned int i=0u; i<prec; i++)
         {
             res->num()[i] = 0x7fffffff;

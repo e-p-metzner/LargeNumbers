@@ -1800,7 +1800,7 @@ namespace std { // Complex Numbers
 
     LMath::LComplex& artanh(LMath::LComplex& z)
     {
-        int prec = max(z.real().length(),z.imag().length());
+        unsigned int prec = max(z.real().length(),z.imag().length());
         LMath::LNumber one(1,1);
         LMath::LNumber x(abs(z.real()));
         LMath::LComplex* res = new LMath::LComplex(z);

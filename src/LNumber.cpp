@@ -13,10 +13,10 @@ namespace LMath { // Real Numbers
 
     unsigned int LNUMBER_WORKING_PRECISION = 3;
 
-    void setLNumberWorkingPrecision(int wp)
+    void setLNumberWorkingPrecision(unsigned int wp)
     {
         //as for now, cap the precision to 10^6 digits (1digit = 31bits)
-        LNUMBER_WORKING_PRECISION = std::min(std::max(3,wp),1000000);
+        LNUMBER_WORKING_PRECISION = std::min(std::max(3u,wp),1000000u);
     }
 
     void printPrecision() {
@@ -233,13 +233,13 @@ namespace LMath { // Real Numbers
         if(this->m_length<2)
         {
             delete this->m_num;
-            this->m_length = 2;
+            this->m_length = 2u;
             this->m_num = new unsigned int[this->m_length];
         }
-        for(int i=0; i<this->m_length; i++)
-            this->m_num[i] = 0;
+        for(unsigned int i=0; i<this->m_length; i++)
+            this->m_num[i] = 0u;
         this->m_num[0] = (unsigned int) fv;
-        fv -= this->m_num[0];
+        fv -= (float)this->m_num[0];
         fv *= 2147483648.0f;
         this->m_num[1] = (unsigned int) fv;
         return *this;
@@ -278,7 +278,7 @@ namespace LMath { // Real Numbers
             this->m_length = 3;
             this->m_num = new unsigned int[this->m_length];
         }
-        for(int i=0; i<this->m_length; i++)
+        for(unsigned int i=0; i<this->m_length; i++)
             this->m_num[i] = 0;
         this->m_num[0] = (unsigned int) dv;
         dv -= this->m_num[0];
@@ -310,7 +310,7 @@ namespace LMath { // Real Numbers
 
     LNumber& LNumber::parse(const char *c)
     {
-        int wp = this->m_length;
+        unsigned int wp = this->m_length;
         int clen = 0, lsp = -1, tsp = 0;
         while(c[clen]>0) {
             tsp++;
@@ -433,12 +433,12 @@ namespace LMath { // Real Numbers
                 break;
             lzc++;
         }
-        fltend = std::min(fltend, intend+lzc+31+10*wp);
+        fltend = std::min(fltend, intend+lzc+31+10*(int)wp);
 //        std::clog << "[DEBUG]   -> leading zeros in floatpart: " << lzc << std::endl;
         if(fltend>intend+1+lzc)
         {
-            LNumber den10(1.0,wp+2);
-            LNumber l_flt(0.0,wp+2);
+            LNumber den10(1.0,wp+2u);
+            LNumber l_flt(0.0,wp+2u);
             ti = 0;
             pw = 1;
             for(int i=intend+1+lzc; i<fltend; i++)
@@ -511,7 +511,7 @@ namespace LMath { // Real Numbers
             }
         }
         this->m_expo = l_int.m_expo;
-        for(int i=0; i<wp; i++)
+        for(unsigned int i=0; i<wp; i++)
         {
             this->m_num[i] = l_int.m_num[i];
         }
@@ -539,9 +539,9 @@ namespace LMath { // Real Numbers
         }
         else
         {
-            res = this->m_num[0];
+            res = (int)this->m_num[0];
         }
-        return res;
+        return res*(this->m_pos ? 1 : -1);
     }
 
     LNumber::operator long long int()
@@ -691,7 +691,7 @@ namespace LMath { // Real Numbers
     std::ostream& LNumber::debug(std::ostream& os)
     {
         os << "{" << (this->m_pos?"+":"-") << "," << this->m_expo << "|" << this->m_num[0];
-        for(int i=1; i<this->m_length; i++)
+        for(unsigned int i=1u; i<this->m_length; i++)
             os << "," << this->m_num[i];
         os << "}";
         return os;
@@ -759,7 +759,7 @@ namespace LMath { // Real Numbers
         {
             return std::string(this->m_pos?"+":"-")+std::string("0.0");
         }
-        if(this->m_expo > this->m_length)
+        if(this->m_expo > (int)this->m_length)
         {
             return this->toShortString(e_num);
         }
@@ -791,7 +791,7 @@ namespace LMath { // Real Numbers
             LNumber hndmil(100000000,1);
             LNumber ooth(1000,wp);
             ooth = 1.0 / ooth;
-            while(int_expo>=0 && int_expo<this->m_length) {
+            while(int_expo>=0 && int_expo<(int)this->m_length) {
                 long long int iv = 0;
                 for(int e=0; e<=int_expo; e++)
                 {
@@ -832,7 +832,7 @@ namespace LMath { // Real Numbers
         }
         if((int)fltstr.length()<e_num)
         {
-            int expo_dif = e_num - fltstr.length();
+            int expo_dif = e_num - (int)fltstr.length();
             int mlt = 1;
             for(int i=0; i<expo_dif; i++)
                 mlt *= 10;
@@ -905,7 +905,7 @@ namespace LMath { // Real Numbers
     {
         for(int i=30; i>=0; i--)
         {
-            if(this->m_num[0]>=(1<<i))
+            if(this->m_num[0]>=(1u<<i))
                 return i;
         }
         return 0;
@@ -990,7 +990,7 @@ namespace LMath { // Real Numbers
             unsigned int *num_copy = this->m_num;
             this->m_length = prec;
             this->m_num = new unsigned int[this->m_length];
-            for(int i=0; i<prec; i++)
+            for(unsigned int i=0; i<prec; i++)
             {
                 this->m_num[i] = 0;
                 if(i<oldlen)
@@ -1053,7 +1053,7 @@ namespace LMath { // Real Numbers
         {
             return *res;
         }
-        if(std::isinf(*this) || this->m_expo+1>=this->m_length)
+        if(std::isinf(*this) || this->m_expo+1>=(int)this->m_length)
         {
             res->set0();
             return *res;
@@ -1258,9 +1258,9 @@ namespace LMath { // Real Numbers
         unsigned int* res_num = new unsigned int[mxl];
         for(int i=mxl-1; i>=0; i--)
         {
-            if(i-loff<this->m_length && i-loff>=0)
+            if(i-loff<(int)this->m_length && i-loff>=0)
                 sum += (int)this->m_num[i-loff];
-            if(i-roff<other.m_length && i-roff>=0)
+            if(i-roff<(int)other.m_length && i-roff>=0)
                 sum += (int)other.m_num[i-roff];
             res_num[i] = (unsigned int) (sum & 0x7fffffff);
             sum = sum<0 ? 1 : 0;
@@ -1540,7 +1540,7 @@ namespace LMath { // Real Numbers
         }
         if(zc!=0)
         {
-            if(res_expo <= expo_zero+zc)
+            if(res_expo <= expo_zero+(int)zc)
             {
                 this->set0();
                 this->m_pos = res_pos;
@@ -1922,7 +1922,7 @@ namespace LMath { // Real Numbers
 
     LNumber& LNumber::operator/=(LNumber& other)
     {
-        int mxl = std::max(this->m_length,other.m_length);
+        unsigned int mxl = std::max(this->m_length,other.m_length);
         this->setPrecision(mxl);
         if(std::isnan(*this))
         {

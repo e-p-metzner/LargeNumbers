@@ -13,7 +13,7 @@ namespace LMath {
 
     extern unsigned int LNUMBER_WORKING_PRECISION;
 
-    void setLNumberWorkingPrecision(int wp);
+    void setLNumberWorkingPrecision(unsigned int wp);
     void printPrecision();
 
     static const int expo_inf  = 0x7fffffff;
