@@ -1,13 +1,13 @@
 // Large Numbers
 // MIT License (C) 2026 - , Enrico P. Metzner
 
+#include <algorithm>
 #include <complex>
 #include <iostream>
-#include <limits>
 #include <string>
 
-#include "LNumber.h"
-#include "LMaths.h"
+#include <LargeNumbers/LNumber.h>
+#include <LargeNumbers/LMaths.h>
 
 namespace LMath { // Real Numbers
 
@@ -608,7 +608,7 @@ namespace LMath { // Real Numbers
         {
             return this->m_expo<0 ? (this->m_pos ? 0.0f : -0.0f) : (this->m_pos ? 1.0f : -1.0f)*std::numeric_limits<float>::infinity();
         }
-        float fres = this->m_num[1] / 2147483648.0f + this->m_num[0];
+        float fres = (float)this->m_num[1] / 2147483648.0f + (float)this->m_num[0];
         int ce = this->m_expo;
         while(ce>0)
         {
@@ -816,11 +816,11 @@ namespace LMath { // Real Numbers
             flt_part *= billion;
             if(flt_part.m_expo==0)
             {
-                int iv = flt_part.m_num[0];
+                unsigned int iv = flt_part.m_num[0];
                 for(int i=0; i<9; i++)
                 {
-                    cnum[8-i] = '0'+(iv%10);
-                    iv /= 10;
+                    cnum[8-i] = '0'+(int)(iv%10u);
+                    iv /= 10u;
                 }
                 fltstr += std::string(cnum);
                 flt_part = flt_part.fract();
@@ -838,11 +838,11 @@ namespace LMath { // Real Numbers
                 mlt *= 10;
             flt_part = flt_part * mlt;
             cnum[expo_dif] = '\0';
-            int iv = flt_part.m_expo==0 ? flt_part.m_num[0] : 0;
+            unsigned int iv = flt_part.m_expo==0 ? flt_part.m_num[0] : 0;
             for(int i=expo_dif-1; i>=0; i--)
             {
-                cnum[i] = '0'+(iv%10);
-                iv /= 10;
+                cnum[i] = '0'+(int)(iv%10u);
+                iv /= 10u;
             }
             fltstr += std::string(cnum);
         }
@@ -1014,7 +1014,7 @@ namespace LMath { // Real Numbers
             {
                 sum = 1;
             }
-            for(int i=prec-1; i>=0; i--)
+            for(int i=(int)prec-1; i>=0; i--)
             {
                 sum += (int)num_copy[i];
                 this->m_num[i] = (unsigned int) (sum & 0x7fffffff);
@@ -1244,19 +1244,19 @@ namespace LMath { // Real Numbers
         int loff = edif >= 0 ? 0 : -edif;
         int roff = edif < 0  ? 0 :  edif;
         int sum = 0;
-        if(mxl-loff<this->m_length && mxl-loff>=0)
+        if(mxl-loff<this->m_length && (int)mxl-loff>=0)
             sum += this->m_num[mxl-loff];
-        if(mxl-roff<other.m_length && mxl-roff>=0)
+        if(mxl-roff<other.m_length && (int)mxl-roff>=0)
             sum += other.m_num[mxl-roff];
         int subsum = 0;
-        if(mxl-loff-1<this->m_length && mxl-loff-1>=0)
+        if(mxl-loff-1<this->m_length && (int)mxl-loff-1>=0)
             subsum += this->m_num[mxl-loff-1];
-        if(mxl-roff-1<other.m_length && mxl-roff-1>=0)
+        if(mxl-roff-1<other.m_length && (int)mxl-roff-1>=0)
             subsum += other.m_num[mxl-roff-1];
         sum = sum>0x40000000 || (sum==0x40000000 && (subsum&1)==1) ? 1 : 0;
         int presum = sum;
         unsigned int* res_num = new unsigned int[mxl];
-        for(int i=mxl-1; i>=0; i--)
+        for(int i=(int)mxl-1; i>=0; i--)
         {
             if(i-loff<(int)this->m_length && i-loff>=0)
                 sum += (int)this->m_num[i-loff];
@@ -1283,9 +1283,9 @@ namespace LMath { // Real Numbers
         res_num[mxl-1] -= presum;
         //correct rounding
         sum = res_num[mxl-1] > 0x40000000 || (res_num[mxl-1]==0x40000000 && (res_num[mxl-2]&1)==1) ? 1 : 0;
-        for(unsigned int i=mxl-2u; i>=0; i--)
+        for(unsigned int i=mxl-1u; i>0; i--)
         {
-            sum += (int)res_num[i];
+            sum += (int)res_num[i-1];
             this->m_num[i+1] = (unsigned int) (sum & 0x7fffffff);
             sum = sum<0 ? 1 : 0;
         }
@@ -1522,11 +1522,12 @@ namespace LMath { // Real Numbers
 //        sum = sum>0x40000000 || (sum==0x40000000 && (subsum&1)==1) ? 1 : 0;
 //        int presum = sum;
         unsigned int* res_num = new unsigned int[mxl];
-        for(unsigned int i=mxl-1; i>=0; i--)
+        for(unsigned int i=mxl; i>0;)
         {
-            if(i-loff<this->m_length && i-loff>=0)
+            i--;
+            if(i-loff<this->m_length && (int)i-loff>=0)
                 sum += fct*this->m_num[i-loff];
-            if(i-roff<other.m_length && i-roff>=0)
+            if(i-roff<other.m_length && (int)i-roff>=0)
                 sum -= fct*(int)other.m_num[i-roff];
             res_num[i] = (unsigned int) (sum & 0x7fffffff);
             sum = sum<0 ? -1 : 0;
@@ -1729,24 +1730,26 @@ namespace LMath { // Real Numbers
         unsigned int* mem = new unsigned int[mlen];
         for(unsigned int i=0; i<mlen; i++)
             mem[i] = 0u;
-        for(unsigned int t=this->m_length-1u; t>=0; t--)
+        for(unsigned int t=this->m_length; t>0;)
         {
+            t--;
             carry = 0ll;
-            for(unsigned int o=other.m_length-1; o>=0; o--)
+            for(unsigned int o=other.m_length; o>0;)
             {
-                idx = t+o+1u;
+                idx = t+o;
+                o--;
                 prod = (long long int)this->m_num[t] * (long long int)other.m_num[o];
                 prod += carry + (long long)mem[idx];
                 mem[idx] = (unsigned int)(prod & 0x000000007fffffffll);
                 carry = prod >> 31;
             }
-            idx = t;
-            while(carry>0ll && idx>=0)
+            idx = t+1;
+            while(carry>0ll && idx>0)
             {
+                idx--;
                 carry += (long long)mem[idx];
                 mem[idx] = (unsigned int) (carry & 0x000000007fffffffL);
                 carry >>= 31;
-                idx--;
             }
             if(carry > 0ll)
             {
@@ -1765,8 +1768,9 @@ namespace LMath { // Real Numbers
             if(mem[idx] > 0x40000000 || (mem[idx]==0x40000000 && (mem[idx-1]&1)==1) )
             {
                 carry = 1;
-                for(idx--; idx>=0; idx--)
+                while(idx>0)
                 {
+                    idx--;
                     carry += (long long)mem[idx];
                     mem[idx] = (unsigned int) (carry & 0x000000007fffffffL);
                     carry >>= 31;
@@ -1799,8 +1803,9 @@ namespace LMath { // Real Numbers
             }
         }
         this->m_expo = nextexpo;
-        for(idx=mxl-1; idx>=0; idx--)
+        for(idx=mxl; idx>0;)
         {
+            idx--;
             this->m_num[idx] = 0;
             if(idx+idxoff >= mlen)
                 continue;
@@ -2215,8 +2220,9 @@ namespace LMath { // Real Numbers
         {
             si = -si;
             //effectively lnumber>>si
-            for(unsigned int i=this->m_length-1; i>=0; i--)
+            for(unsigned int i=this->m_length; i>0;)
             {
+                i--;
                 long long int tmp = 0ll;
                 if(i>0)
                 {
@@ -2316,8 +2322,9 @@ namespace LMath { // Real Numbers
         else
         {
             //effectively lnumber>>si
-            for(unsigned int i=this->m_length-1; i>=0; i--)
+            for(unsigned int i=this->m_length; i>0;)
             {
+                i--;
                 long long int tmp = 0ll;
                 if(i>0)
                 {

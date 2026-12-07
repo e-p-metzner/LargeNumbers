@@ -1,7 +1,8 @@
 // Large Numbers
 // MIT License (C) 2026 - , Enrico P. Metzner
 
-#include "LConstants.h"
+#include <LargeNumbers/LNumber.h>
+#include <LargeNumbers/LConstants.h>
 
 namespace LMath {
 

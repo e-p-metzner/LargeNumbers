@@ -152,7 +152,7 @@ namespace LMath {
     };
 
     /** checks, whether a number is zero or not */
-    bool is0(LMath::LNumber& number);
+    bool is0(LNumber& number);
 
     //more basic math
     LNumber& operator+(int lhs, LNumber& rhs);

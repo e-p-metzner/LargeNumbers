@@ -3,8 +3,9 @@
 
 #include <math.h>
 
-#include "LMaths.h"
-#include "LConstants.h"
+#include <LargeNumbers/LNumber.h>
+#include <LargeNumbers/LConstants.h>
+#include <LargeNumbers/LMaths.h>
 
 namespace std { // Real Numbers
 

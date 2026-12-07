@@ -4,7 +4,7 @@
 #ifndef LNUMBER_LCONSTANTS_H_
 #define LNUMBER_LCONSTANTS_H_
 
-#include "LNumber.h"
+#include <LargeNumbers/LNumber.h>
 
 namespace LMath {
 

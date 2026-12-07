@@ -1,7 +1,7 @@
 // Large Numbers
 // MIT License (C) 2026 - , Enrico P. Metzner
 
-#include "LNumber.h"
+#include <LargeNumbers/LNumber.h>
 
 #ifndef LMATH_H_
 #define LMATH_H_
