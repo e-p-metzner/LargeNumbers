@@ -15,7 +15,7 @@ namespace std { // Real Numbers
         {
             return *res;
         }
-        if(x.expo()+1>=x.length())
+        if(x.expo()+1>=(int)x.length())
         {
             return *res;
         }
@@ -39,7 +39,7 @@ namespace std { // Real Numbers
         {
             return *res;
         }
-        if(x.expo()+1>=x.length())
+        if(x.expo()+1>=(int)x.length())
         {
             return *res;
         }
@@ -208,7 +208,7 @@ namespace std { // Real Numbers
         // **** calculates via the Heron-algorithm ****
         // first estimate: one third of the exponent
         LMath::LNumber rt(x);
-        rt.setPrecision(x.length()+2);
+        rt.setPrecision(x.length()+2u);
         long long int dExpo = (2ll*(long long int)x.expo())/3ll;
         rt.setExpo(x.expo()-(int)dExpo);
 //        int dSubExpo = (((x.expo()%2)*31+x.subexpo())/2);
@@ -307,7 +307,7 @@ namespace std { // Real Numbers
             return *res;
         }
         //calculate Integer-part and Floating-part seperatly
-        int xlen = x.length();
+        unsigned int xlen = x.length();
         LMath::LNumber xf(x);
         if(xf.expo()>=0)
         {
@@ -330,9 +330,9 @@ namespace std { // Real Numbers
             xf.setExpo(xf.expo()-ms);
 //            std::clog << "shift: " << ms << std::endl;
             //estimate number of neccessary taylor terms
-            int nmax = std::max(1u,xf.length()/ms);
-            nmax = 4+std::max(1u,xf.length()/ms - (int)((nmax*std::log(nmax)-nmax-2)/21.5));
-            nmax = 4+std::max(1u,xf.length()/ms - (int)((nmax*std::log(nmax)-nmax-2)/21.5));
+            unsigned int nmax = std::max(1u,xf.length()/ms);
+            nmax = 4u+std::max(1u,xf.length()/ms - (int)((nmax*std::log(nmax)-nmax-2)/21.5));
+            nmax = 4u+std::max(1u,xf.length()/ms - (int)((nmax*std::log(nmax)-nmax-2)/21.5));
 //            std::clog << "terms: " << nmax << std::endl;
             //calc taylor expansion
             int prec_off = 2*ms + 1;
@@ -341,26 +341,26 @@ namespace std { // Real Numbers
             LMath::LNumber* summands = new LMath::LNumber[nmax];
             LMath::LNumber xp(1.0);
             LMath::LNumber gm(1.0);
-            for(int i=0; i<nmax; i++)
+            for(unsigned int i=0; i<nmax; i++)
             {
                 xp *= xf;
-                gm *= (1+i);
+                gm *= 1+(int)i;
                 summands[i] = xp / gm;
-                if(i%1024==1023)
+                if(i%1024u==1023u)
                 {
                     xp /= gm;
                     gm = 1.0;
                 }
-                if(i%31==30)
+                if(i%31u==30u)
                 {
-                    int np = xlen + prec_off - i/31;
+                    unsigned int np = xlen + prec_off - i/31;
                     xp.setPrecision(np);
                     gm.setPrecision(np);
                 }
             }
-            for(int i=nmax-2; i>=0; i--)
+            for(int i=(int)nmax-2; i>=0; i--)
             {
-                summands[i] += summands[i+1];
+                summands[i] += summands[i+1u];
             }
             eflt += summands[0];
 //            std::clog << "eflt befor squaring: " << eflt << std::endl;
@@ -399,9 +399,9 @@ namespace std { // Real Numbers
         }
         *res = 0;
 //        std::cout << "[DEBUG] exp(xi) = " << *res << std::endl;
-        int xlen = x.length();
+        unsigned int xlen = x.length();
         int shift = xlen<10000 ? 0 : xlen < 100000 ? 31 : 62;
-        int nmax = 0;
+        unsigned int nmax = 0;
         double l10 = std::log10(xlen);
 //        std::cout << "[DEBUG] for xf: expo=" << xf.expo() << ", subexpo=" << xf.subexpo() << std::endl;
         int se = (int)std::ceil(10.0*l10*l10);
@@ -413,15 +413,15 @@ namespace std { // Real Numbers
         xf.setPrecision(xlen + prec_off);
         if(shift==0)
         {
-            nmax = (int) std::ceil(1.8*std::pow((double)xlen,0.75)+30.0124);
+            nmax = (unsigned int) std::ceil(1.8*std::pow((double)xlen,0.75)+30.0124);
         }
         if(shift==1)
         {
-            nmax = (int) std::ceil(1.04858*std::pow((double)xlen,0.810462868283));
+            nmax = (unsigned int) std::ceil(1.04858*std::pow((double)xlen,0.810462868283));
         }
         if(shift==2)
         {
-            nmax = (int) std::ceil(0.708298*std::pow((double)xlen,0.844539844334));
+            nmax = (unsigned int) std::ceil(0.708298*std::pow((double)xlen,0.844539844334));
         }
 //            std::cout << "[DEBUG] nmax " << nmax << std::endl;
         if(se>0)
@@ -432,24 +432,24 @@ namespace std { // Real Numbers
         LMath::LNumber* summands = new LMath::LNumber[nmax];
         LMath::LNumber xp(1.0);
         LMath::LNumber gm(1.0);
-        for(int i=0; i<nmax; i++)
+        for(unsigned int i=0; i<nmax; i++)
         {
             xp *= xf;
-            gm *= (1+i);
+            gm *= 1+(int)i;
             summands[i] = xp / gm;
-            if(i%1024==1023)
+            if(i%1024u==1023u)
             {
                 xp /= gm;
                 gm = 1.0;
             }
-            if(i%31==30)
+            if(i%31u==30u)
             {
-                int np = xlen + prec_off - i/31;
+                unsigned int np = xlen + prec_off - i/31;
                 xp.setPrecision(np);
                 gm.setPrecision(np);
             }
         }
-        for(int i=nmax-2; i>=0; i--)
+        for(int i=(int)nmax-2; i>=0; i--)
         {
             summands[i] += summands[i+1];
         }
@@ -591,7 +591,7 @@ namespace std { // Real Numbers
 
     LMath::LNumber& pow(LMath::LNumber& x, LMath::LNumber& e)
     {
-        int mxl = std::max(x.length(),e.length());
+        unsigned int mxl = std::max(x.length(),e.length());
         if(!LMath::is0(e.fract()))
         {
             LMath::LNumber xc(x);
@@ -621,19 +621,20 @@ namespace std { // Real Numbers
         p.setPrecision(mxl);
         for(int m=e.expo(); m>=0; --m)
         {
-            if(m>=e.length())
+            if(m>=(int)e.length())
             {
                 for(int i=0; i<31; ++i)
                     p *= p;
             }
             else
             {
-                int an = e.num()[m];
+                unsigned int an = e.num()[m];
                 while(an>0)
                 {
                     if((an&1)==1)
                         *res *= p;
                     p *= p;
+                    an >>= 1;
                 }
             }
         }
@@ -675,12 +676,12 @@ namespace std { // Real Numbers
         //  ln(x) = ln(x*x)/2 <- not useful, because |x^2-1|>|x-1|
         //  ln(x) = ln(x*2^k)-k*ln(2) -> find k s.t.  0.5 <= (x*2^k)^2 <= 2.0
         //*****************************************
-        int wp = x.length();
+        unsigned int wp = x.length();
         long long int me = 31ll * x.expo();
         me += (long long int)x.subexpo();
         LMath::LNumber shifted(x);
         shifted.setExpo(0);
-        shifted = shifted.setMiniumPrecision(wp+10) >> x.subexpo();
+        shifted = shifted.setMiniumPrecision(wp+10u) >> x.subexpo();
         if(shifted.length()>1) {
             // root 2 ~ LNumber[+|1,889516851,2096050754,...]
             if(shifted.num()[1] > 889516851) {
@@ -689,19 +690,19 @@ namespace std { // Real Numbers
             }
         }
 //        std::clog << "shifted value: " << shifted << std::endl;
-        *res = LMath::ln2(wp+10) * me;
+        *res = LMath::ln2(wp+10u) * me;
         //Taylor series
-        int nmax = 86;
+        unsigned int nmax = 86;
         LMath::LNumber u((shifted-1.0)/(shifted+1.0));
         LMath::LNumber u2(u*u);
         LMath::LNumber* summands = new LMath::LNumber[nmax];
         summands[0] = u;
-        for(int i=1; i<nmax; i++)
+        for(unsigned int i=1; i<nmax; i++)
         {
             u *= u2;
-            summands[i] = u / (i+i+1);
+            summands[i] = u / (int)(i+i+1);
         }
-        for(int i=nmax-2; i>=0; i--)
+        for(int i=(int)nmax-2; i>=0; i--)
         {
             summands[i] += summands[i+1];
         }
@@ -712,16 +713,16 @@ namespace std { // Real Numbers
         // word = 2^31, bits = 31*len(x)
         // ratio len(x)/14 results from u=(r2-1)/(r2+1)~0.171572... and (u^(2*nmax+1))/(2*nmax+1) ~ (1/word)^14 size of last summand
         // offset by 2 to be sure
-        nmax = 2 + (int) std::max(0.0, std::log(x.length()/14.0)/std::log(3.0));
+        nmax = 2u + (unsigned int) std::max(0.0, std::log(x.length()/14.0)/std::log(3.0));
 //        std::clog << "halley steps: " << nmax << std::endl;
-        for(int i=0; i<nmax; i++)
+        for(unsigned int i=0; i<nmax; i++)
         {
             LMath::LNumber approx(std::exp(*res));
             *res += ((x-approx)/(x+approx)) << 1;
-            if ( i+1 < nmax )
-            {
-//                std::clog << "during halley refinement: " << *res << std::endl;
-            }
+            // if ( i+1u < nmax )
+            // {
+            //     std::clog << "during halley refinement: " << *res << std::endl;
+            // }
         }
 //        std::clog << "after halley refinement:  " << *res << std::endl;
         delete summands;
@@ -745,9 +746,9 @@ namespace std { // Real Numbers
         LMath::LNumber pi = LMath::PI(x.length());
         LMath::LNumber xr = x / pi;
         int xre = xr.expo();
-        int xrl = xr.length();
-        int off = std::min(4,xrl/10);
-        if(xre-off>=xr.length())
+        unsigned int xrl = xr.length();
+        int off = (int)std::min(4u,xrl/10u);
+        if(xre-off>=(int)xr.length())
         {
             res->setnan();
             return *res;
@@ -766,21 +767,21 @@ namespace std { // Real Numbers
             return *res;
         }
         *res = xm;
-        int minexpo = xm.expo() - xm.length()-2;
-        if(xm.expo()<=xm.length()+2+LMath::expo_zero)
+        int minexpo = xm.expo() - (int)xm.length()-2;
+        if(xm.expo()<=(int)xm.length()+2+LMath::expo_zero)
         {
             minexpo = LMath::expo_zero;
         }
 //        std::cout << "[DENUG] minexpo = " << minexpo << std::endl;
-        int ilen = 543142/20; // 5068560;
+        unsigned int ilen = 543142u/20u; // 5068560;
         LMath::LNumber* summands = new LMath::LNumber[ilen];
 //        std::cout << "[DEBUG] allocation successful" << std::endl;
         int i=0;
         LMath::LNumber xp(xm);
-        LMath::LNumber pt(1.0,x.length()+2);
+        LMath::LNumber pt(1.0,x.length()+2u);
         long long int lli = 0;
         xm *= xm;
-        for(i=0; i<ilen; i++)
+        for(i=0; i<(int)ilen; i++)
         {
             lli += 2ll;
             xp *= xm;
@@ -825,9 +826,9 @@ namespace std { // Real Numbers
         LMath::LNumber pi = LMath::PI(x.length());
         LMath::LNumber xr = x / pi;
         int xre = xr.expo();
-        int xrl = xr.length();
-        int off = std::min(4,xrl/10);
-        if(xre-off>=xr.length())
+        unsigned int xrl = xr.length();
+        int off = (int)std::min(4u,xrl/10u);
+        if(xre-off>=(int)xr.length())
         {
             res->setnan();
             return *res;
@@ -846,21 +847,21 @@ namespace std { // Real Numbers
             //res set to 1.0 or -1.0
             return *res;
         }
-        int minexpo = xm.expo() - xm.length()-2;
-        if(xm.expo()<=xm.length()+2+LMath::expo_zero)
+        int minexpo = xm.expo() - (int)xm.length()-2;
+        if(xm.expo()<=(int)xm.length()+2+LMath::expo_zero)
         {
             minexpo = LMath::expo_zero;
         }
 //        std::cout << "[DENUG] minexpo = " << minexpo << std::endl;
-        int ilen = 543142/20; // 5068560;
+        unsigned int ilen = 543142u/20u; // 5068560;
         LMath::LNumber* summands = new LMath::LNumber[ilen];
 //        std::cout << "[DEBUG] allocation successful" << std::endl;
         int i=0;
-        LMath::LNumber xp(1.0,x.length()+2);
-        LMath::LNumber pt(1.0,x.length()+2);
+        LMath::LNumber xp(1.0,x.length()+2u);
+        LMath::LNumber pt(1.0,x.length()+2u);
         long long int lli = -1ll;
         xm *= xm;
-        for(i=0; i<ilen; i++)
+        for(i=0; i<(int)ilen; i++)
         {
             lli += 2ll;
             xp *= xm;
@@ -963,8 +964,8 @@ namespace std { // Real Numbers
             res->negate();
         }
         LMath::LNumber xt(x);
-        xt.setPrecision(x.length()+2);
-        res->setPrecision(x.length()+2);
+        xt.setPrecision(x.length()+2u);
+        res->setPrecision(x.length()+2u);
         int nmax = 1 + (int)(std::log(31.0*x.length())/std::log(2.0)+0.5);
         for(int i=0; i<nmax; i++)
         {
@@ -1033,8 +1034,8 @@ namespace std { // Real Numbers
         }
         //refine
         LMath::LNumber xt(x);
-        xt.setPrecision(x.length()+2);
-        res->setPrecision(x.length()+2);
+        xt.setPrecision(x.length()+2u);
+        res->setPrecision(x.length()+2u);
         int nmax = 1 + (int)(std::log(31.0*x.length())/std::log(2.0)+0.5);
         for(int i=0; i<nmax; i++)
         {
@@ -1100,8 +1101,8 @@ namespace std { // Real Numbers
         //refine
         LMath::LNumber xt(x);
         LMath::LNumber tt(1.0,x.length()+2);
-        xt.setPrecision(x.length()+2);
-        res->setPrecision(x.length()+2);
+        xt.setPrecision(x.length()+2u);
+        res->setPrecision(x.length()+2u);
         int nmax = 1 + (int)(std::log(31.0*x.length())/std::log(2.0)+0.5);
         for(int i=0; i<nmax; i++)
         {
@@ -1113,7 +1114,7 @@ namespace std { // Real Numbers
     }
 
     LMath::LNumber& atan2(LMath::LNumber& y, LMath::LNumber& x) {
-        int p = max(x.length(),y.length());
+        unsigned int p = max(x.length(),y.length());
         LMath::LNumber* res = new LMath::LNumber();
         if(isnan(x) || isnan(y) || (is0(x) && is0(y)) || (isinf(x) && isinf(y))) {
             res->setnan();
@@ -1340,7 +1341,7 @@ namespace std { // Complex Numbers
     }
 
     LMath::LComplex& sqrt(LMath::LComplex& z) {
-        int p = z.real().length();
+        unsigned int p = z.real().length();
         LMath::LComplex* res = nullptr;
         if(isinf(z.real()) || isinf(z.imag())) {
             res = new LMath::LComplex(z);
@@ -1384,7 +1385,7 @@ namespace std { // Complex Numbers
     }
 
     LMath::LComplex& cbrt(LMath::LComplex& z) {
-        int p = z.length();
+        unsigned int p = z.length();
         LMath::LComplex* res = nullptr;
         if(isinf(z.real()) || isinf(z.imag())) {
             res = new LMath::LComplex(z);
@@ -1598,7 +1599,7 @@ namespace std { // Complex Numbers
 
     LMath::LComplex& asin(LMath::LComplex& z)
     {
-        int prec = max(z.real().length(),z.imag().length());
+        unsigned int prec = max(z.real().length(),z.imag().length());
         LMath::LComplex one(1,0,1);
         LMath::LComplex i(0,1,1);
         LMath::LComplex *res = new LMath::LComplex(z);
@@ -1619,7 +1620,7 @@ namespace std { // Complex Numbers
 
     LMath::LComplex& acos(LMath::LComplex& z)
     {
-        int prec = max(z.real().length(),z.imag().length());
+        unsigned int prec = max(z.real().length(),z.imag().length());
         LMath::LComplex one(1,0,1);
         LMath::LComplex i(0,1,1);
         LMath::LComplex *res = new LMath::LComplex(z);
@@ -1642,7 +1643,7 @@ namespace std { // Complex Numbers
 
     LMath::LComplex& atan(LMath::LComplex& z)
     {
-        int prec = max(z.real().length(),z.imag().length());
+        unsigned int prec = max(z.real().length(),z.imag().length());
         LMath::LNumber one(1,1);
         LMath::LComplex i(0,1,1);
         LMath::LComplex *res = new LMath::LComplex(z);
@@ -1750,7 +1751,7 @@ namespace std { // Complex Numbers
 
     LMath::LComplex& arsinh(LMath::LComplex& z)
     {
-        int prec = max(z.real().length(),z.imag().length());
+        unsigned int prec = max(z.real().length(),z.imag().length());
         LMath::LNumber one(1,1);
         LMath::LComplex *res = new LMath::LComplex(z);
         res->set0();
@@ -1769,7 +1770,7 @@ namespace std { // Complex Numbers
 
     LMath::LComplex& arcosh(LMath::LComplex& z)
     {
-        int prec = max(z.real().length(),z.imag().length());
+        unsigned int prec = max(z.real().length(),z.imag().length());
         LMath::LNumber one(1,1);
         LMath::LComplex *res = new LMath::LComplex(z);
         res->set0();

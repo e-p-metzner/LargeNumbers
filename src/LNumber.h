@@ -194,7 +194,7 @@ namespace LMath {
         LNumber& real();
         LNumber& imag();
         friend std::ostream& operator<<(std::ostream& os, LComplex& lc);
-        int length();
+        unsigned int length();
         void set0();
         void setinf();
         void setnan();

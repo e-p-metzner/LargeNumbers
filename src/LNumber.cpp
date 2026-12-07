@@ -2499,7 +2499,7 @@ namespace LMath { // Complex Numbers
         return *this->im;
     }
 
-    int LComplex::length()
+    unsigned int LComplex::length()
     {
         return std::max(this->re->length(),this->im->length());
     }
